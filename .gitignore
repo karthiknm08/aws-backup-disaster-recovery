@@ -10,6 +10,12 @@
 *.tfvars
 *.tfplan
 crash.log
+*.tfstate.backup
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
 
 # Logs
 *.log
