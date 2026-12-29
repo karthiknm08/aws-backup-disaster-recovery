@@ -1,0 +1,9 @@
+output "project_name" {
+  description = "Project name"
+  value       = var.project_name
+}
+
+output "primary_region" {
+  description = "Primary AWS region"
+  value       = var.aws_region
+}
