@@ -87,3 +87,34 @@ Screenshots are available in [`screenshots/disaster-recovery/`](screenshots/disa
 - `dr-ec2-restored.png`
 
 **Result:** Cross-region EC2 restoration and website availability were successfully validated.
+
+## S3 Backup and Restoration Validation
+
+Successfully verified the application backup stored in Amazon S3.
+
+### S3 Recovery Details
+
+| Parameter | Result |
+|---|---|
+| S3 Bucket | karthik-dr-backup-unique-id |
+| Backup File | application-backup/app-data.txt |
+| File Size | 30 bytes |
+| Download Status | Successful |
+| Content Verification | Successful |
+
+### Validation Results
+
+- [x] Application backup file found in S3.
+- [x] Backup file downloaded successfully.
+- [x] Restored file content verified.
+- [x] S3 recovery evidence captured.
+
+**Verified restored content:**
+
+`Production application backup`
+
+### S3 Evidence
+
+Screenshot: `screenshots/s3/s3-backup-restoration-verified.png`
+
+**Result:** S3 backup file retrieval and content verification completed successfully.
