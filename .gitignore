@@ -1,0 +1,19 @@
+# AWS credentials and private keys
+*.pem
+*.key
+.aws/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+crash.log
+
+# Logs
+*.log
+
+# Editor files
+.vscode/
+.idea/
