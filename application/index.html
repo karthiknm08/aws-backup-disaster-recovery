@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloudGuard | AWS Disaster Recovery</title>
+<style>
+:root {
+  --bg:#0b1120;
+  --panel:#131d30;
+  --panel2:#19263b;
+  --text:#e8eef8;
+  --muted:#94a3b8;
+  --accent:#38bdf8;
+  --green:#22c55e;
+  --orange:#f59e0b;
+  --red:#ef4444;
+  --border:#26354d;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+  width:245px;background:#101a2c;padding:25px 16px;
+  border-right:1px solid var(--border);flex-shrink:0;
+}
+.logo{font-size:22px;font-weight:800;margin-bottom:35px}
+.logo span{color:var(--accent)}
+.nav-title{color:var(--muted);font-size:11px;margin:25px 10px 10px}
+.nav button{
+  display:block;width:100%;padding:12px;margin:5px 0;
+  border:0;border-radius:8px;background:transparent;
+  color:var(--muted);text-align:left;cursor:pointer;font-size:14px;
+}
+.nav button:hover,.nav button.active{background:#1c304a;color:white}
+.main{flex:1;min-width:0;padding:28px 32px}
+.header{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:15px;flex-wrap:wrap;margin-bottom:25px;
+}
+h1{font-size:26px;margin:0}
+.subtitle{color:var(--muted);font-size:13px;margin-top:7px}
+.header-actions{display:flex;gap:10px;align-items:center}
+button,.btn{
+  cursor:pointer;border:0;border-radius:7px;padding:10px 14px;
+  background:var(--accent);color:#071321;font-weight:700;
+}
+.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  padding:19px;border-radius:12px;margin-bottom:18px;
+}
+.metric-label{color:var(--muted);font-size:13px}
+.metric{font-size:29px;font-weight:750;margin:12px 0}
+.green{color:var(--green)}
+.orange{color:var(--orange)}
+.red{color:var(--red)}
+.small{font-size:12px;color:var(--muted)}
+.section-title{font-size:17px;margin:0 0 17px}
+.content-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
+.region{
+  background:var(--panel2);border:1px solid var(--border);
+  padding:15px;border-radius:9px;margin:10px 0;
+}
+.region-head{display:flex;justify-content:space-between;gap:10px}
+.status{
+  display:inline-block;padding:5px 9px;border-radius:20px;
+  background:#123a2a;color:#4ade80;font-size:11px;font-weight:700;
+}
+.status.warning{background:#443018;color:#fbbf24}
+.status.failed{background:#451e27;color:#f87171}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:13px 9px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:500}
+td{color:var(--text)}
+.table-wrap{overflow-x:auto}
+.activity{padding:12px 0;border-bottom:1px solid var(--border);font-size:13px}
+.activity:last-child{border:0}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:9px}
+.dot.green{background:var(--green)}
+.dot.orange{background:var(--orange)}
+.dot.red{background:var(--red)}
+.panel-hidden{display:none}
+input,select{
+  padding:10px;background:var(--bg);color:var(--text);
+  border:1px solid var(--border);border-radius:7px;width:100%;
+  margin:7px 0 15px;
+}
+label{font-size:13px;color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.notice{
+  padding:13px;background:#172c43;border-left:3px solid var(--accent);
+  color:#c8d8ea;border-radius:5px;font-size:13px;margin:15px 0;
+}
+footer{color:var(--muted);font-size:12px;margin-top:25px;text-align:center}
+@media(max-width:1000px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .content-grid{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+  .layout{display:block}
+  .sidebar{width:100%;padding:15px}
+  .logo{margin-bottom:12px}
+  .nav{display:flex;overflow-x:auto;gap:5px}
+  .nav-title{display:none}
+  .nav button{white-space:nowrap;width:auto}
+  .main{padding:20px 14px}
+  .grid{grid-template-columns:1fr 1fr;gap:9px}
+  .card{padding:13px}
+  .metric{font-size:23px}
+  .form-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="logo">☁ Cloud<span>Guard</span></div>
+  <div class="nav-title">MAIN MENU</div>
+  <div class="nav">
+    <button class="active" data-page="dashboard">▦ Dashboard</button>
+    <button data-page="backups">◷ Backup Management</button>
+    <button data-page="recovery">↻ Disaster Recovery</button>
+    <button data-page="storage">▣ Storage Protection</button>
+    <button data-page="monitoring">◉ Monitoring</button>
+    <button data-page="settings">⚙ Settings</button>
+  </div>
+  <div class="nav-title">PROJECT</div>
+  <div class="small" style="padding:10px">AWS Backup & DR System<br><br>Primary: us-east-1<br>DR: us-east-2</div>
+</aside>
+
+<main class="main">
+<header class="header">
+  <div>
+    <h1 id="pageTitle">Disaster Recovery Dashboard</h1>
+    <div class="subtitle">AWS Backup and Cross-Region Recovery Management</div>
+  </div>
+  <div class="header-actions">
+    <span class="small" id="clock"></span>
+    <button class="secondary" onclick="refreshDashboard()">↻ Refresh</button>
+  </div>
+</header>
+
+<section id="dashboard" class="page">
+  <div class="grid">
+    <div class="card">
+      <div class="metric-label">Protected Resources</div>
+      <div class="metric" id="resources">3</div>
+      <div class="small green">● Demo inventory</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">Successful Backups</div>
+      <div class="metric green" id="successCount">12</div>
+      <div class="small">Demo records</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">Failed Backups</div>
+      <div class="metric orange" id="failedCount">1</div>
+      <div class="small">Demo records</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">Recovery Region</div>
+      <div class="metric" style="font-size:23px">us-east-2</div>
+      <div class="small green">Configured destination</div>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <div class="card">
+      <h2 class="section-title">Regional Infrastructure</h2>
+      <div class="region">
+        <div class="region-head"><strong>Primary Region</strong><span class="status">Configured</span></div>
+        <p class="small">US East (N. Virginia) · us-east-1</p>
+        <p class="small">Production EC2 · EBS · AWS Backup</p>
+      </div>
+      <div style="text-align:center;color:var(--accent)">↓ Cross-Region Backup Copy ↓</div>
+      <div class="region">
+        <div class="region-head"><strong>Disaster Recovery Region</strong><span class="status">Configured</span></div>
+        <p class="small">US East (Ohio) · us-east-2</p>
+        <p class="small">DR Backup Vault · Recovered EC2</p>
+      </div>
+      <div class="notice">This is a project dashboard demonstration. It does not retrieve live AWS resource status.</div>
+    </div>
+    <div class="card">
+      <h2 class="section-title">Recent Activity</h2>
+      <div id="activityList">
+        <div class="activity"><span class="dot green"></span>Primary backup completed <div class="small">Demo event · us-east-1</div></div>
+        <div class="activity"><span class="dot green"></span>Cross-region destination configured <div class="small">Demo event · us-east-2</div></div>
+        <div class="activity"><span class="dot orange"></span>DR verification pending <div class="small">Demo event</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="section-title">Backup History</h2>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Backup ID</th><th>Resource</th><th>Region</th><th>Time</th><th>Status</th></tr></thead>
+      <tbody id="backupTable">
+        <tr><td>BK-001</td><td>Production EC2</td><td>us-east-1</td><td>Today</td><td><span class="status">Completed</span></td></tr>
+        <tr><td>BK-002</td><td>EBS Volume</td><td>us-east-1</td><td>Yesterday</td><td><span class="status">Completed</span></td></tr>
+        <tr><td>BK-003</td><td>Application Files</td><td>S3</td><td>Yesterday</td><td><span class="status warning">Demo pending</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section id="backups" class="page panel-hidden">
+  <div class="card">
+    <h2 class="section-title">Backup Management</h2>
+    <p class="small">Example backup records for the project demonstration.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Backup Plan</th><th>Resource</th><th>Region</th><th>Frequency</th><th>Status</th></tr></thead>
+      <tbody>
+      <tr><td>Production-Daily-Backup</td><td>EC2</td><td>us-east-1</td><td>Daily</td><td><span class="status">Configured</span></td></tr>
+      <tr><td>Production-Daily-Backup</td><td>EBS</td><td>us-east-1</td><td>Daily</td><td><span class="status">Configured</span></td></tr>
+      <tr><td>Cross-Region-Copy</td><td>EC2 recovery point</td><td>us-east-2</td><td>After backup</td><td><span class="status warning">Verify in AWS</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="notice">Actual backup plans and job status must be verified in the AWS Backup console.</div>
+  </div>
+</section>
+
+<section id="recovery" class="page panel-hidden">
+  <div class="card">
+    <h2 class="section-title">Disaster Recovery Center</h2>
+    <div class="region"><strong>Primary: us-east-1</strong><p class="small">Production environment</p></div>
+    <div class="region"><strong>Recovery: us-east-2</strong><p class="small">Disaster recovery environment</p></div>
+    <h3>Recovery simulation</h3>
+    <p class="small">Run a local demonstration of a DR incident. This does not stop or restore actual AWS resources.</p>
+    <button onclick="simulateRecovery()">Simulate disaster recovery</button>
+    <div id="recoveryResult" class="notice">Waiting for simulation.</div>
+  </div>
+</section>
+
+<section id="storage" class="page panel-hidden">
+  <div class="card">
+    <h2 class="section-title">Storage Protection</h2>
+    <div class="region"><strong>Amazon EBS</strong><p class="small">EC2 block storage · protected through AWS Backup</p></div>
+    <div class="region"><strong>Amazon S3</strong><p class="small">Application file backup bucket · cross-region recovery planning</p></div>
+    <div class="notice">Check S3 versioning, encryption, access policies and backup copies in your AWS account.</div>
+  </div>
+</section>
+
+<section id="monitoring" class="page panel-hidden">
+  <div class="card">
+    <h2 class="section-title">Monitoring and Alerts</h2>
+    <div class="region"><strong>Amazon EventBridge</strong><p class="small">Used to detect AWS Backup job state changes.</p></div>
+    <div class="region"><strong>Amazon SNS</strong><p class="small">Used to deliver backup notification messages.</p></div>
+    <div class="notice">This dashboard currently displays project information only. Live event integration is not configured.</div>
+  </div>
+</section>
+
+<section id="settings" class="page panel-hidden">
+  <div class="card">
+    <h2 class="section-title">Project Settings</h2>
+    <label>Project name</label>
+    <input value="AWS Backup and Disaster Recovery System" readonly>
+    <div class="form-grid">
+      <div><label>Primary region</label><input value="us-east-1" readonly></div>
+      <div><label>DR region</label><input value="us-east-2" readonly></div>
+    </div>
+    <label>Infrastructure management</label>
+    <input value="AWS Console - Terraform automation planned" readonly>
+    <p class="small">CloudGuard project dashboard · Educational demonstration</p>
+  </div>
+</section>
+
+<footer>CloudGuard · AWS Backup & Disaster Recovery Project · Demonstration UI</footer>
+</main>
+</div>
+
+<script>
+const navButtons=document.querySelectorAll(".nav button");
+const pages=document.querySelectorAll(".page");
+const titles={
+ dashboard:"Disaster Recovery Dashboard",
+ backups:"Backup Management",
+ recovery:"Disaster Recovery Center",
+ storage:"Storage Protection",
+ monitoring:"Monitoring and Alerts",
+ settings:"Project Settings"
+};
+
+navButtons.forEach(button=>{
+ button.addEventListener("click",()=>{
+  navButtons.forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  pages.forEach(p=>p.classList.add("panel-hidden"));
+  const page=button.dataset.page;
+  document.getElementById(page).classList.remove("panel-hidden");
+  document.getElementById("pageTitle").textContent=titles[page];
+ });
+});
+
+function refreshDashboard(){
+ document.getElementById("clock").textContent="Refreshed: "+new Date().toLocaleTimeString();
+}
+
+function simulateRecovery(){
+ const result=document.getElementById("recoveryResult");
+ result.textContent="Simulation running... Checking demonstration recovery workflow.";
+ result.className="notice";
+ setTimeout(()=>{
+  result.textContent="Demo successful: Primary region incident detected. Recovery region us-east-2 selected. Actual AWS restoration must be performed separately in AWS Backup.";
+  result.className="notice";
+ },1200);
+}
+
+function updateClock(){
+ document.getElementById("clock").textContent=new Date().toLocaleString();
+}
+updateClock();
+setInterval(updateClock,1000);
+</script>
+</body>
+</html>
