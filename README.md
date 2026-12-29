@@ -118,3 +118,36 @@ Successfully verified the application backup stored in Amazon S3.
 Screenshot: `screenshots/s3/s3-backup-restoration-verified.png`
 
 **Result:** S3 backup file retrieval and content verification completed successfully.
+
+## AWS Backup Notifications
+
+Configured Amazon SNS notifications across two AWS regions.
+
+### Primary Region
+- **Region:** us-east-1
+- **Backup Vault:** Default
+- **SNS Topic:** DR-Backup-Notifications
+- **Email Subscription:** Registered
+- **Notification Configuration:** Verified
+- **Email Delivery:** Successfully verified using a completed backup job event.
+
+### Disaster Recovery Region
+- **Region:** us-east-2
+- **Backup Vault:** DR-Backup-Vault
+- **SNS Topic:** DR-Backup-Notifications
+- **Email Subscription:** Registered
+- **Notification Configuration:** Verified
+
+### Monitored Events
+- Backup job started, completed and failed.
+- Copy job started, successful and failed.
+- Restore job started, completed and failed.
+
+### Evidence Screenshots
+- Primary notification configuration: `screenshots/notifications/primary-notifications.png`
+- DR notification configuration: `screenshots/notifications/dr-notifications.png`
+- Primary email notification: `screenshots/notifications/primary-email-notification.png`
+- DR email subscription: `screenshots/notifications/dr-email-subscription.png`
+
+**Note:** Actual DR-region email delivery is pending verification.
+
