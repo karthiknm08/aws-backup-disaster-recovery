@@ -50,6 +50,40 @@ Backup and Restore using AWS Backup with cross-region recovery points.
 - [ ] Project documentation
 - [ ] Terraform automation
 
-## Author
+## Disaster Recovery Validation
 
-Cloud and DevOps Engineering Project
+### Cross-Region EC2 Recovery
+
+Successfully restored the production EC2 instance using AWS Backup in the disaster recovery region (US East – Ohio, `us-east-2`).
+
+**Recovery Details:**
+
+| Parameter | Result |
+|---|---|
+| Disaster Recovery Region | us-east-2 |
+| Restored EC2 Instance | i-0003d2ed41bef6788 |
+| Instance State | Running |
+| Private IP | 10.20.1.37 |
+| Public IP | 18.225.201.19 |
+| Web Server | Apache |
+| HTTP Validation | HTTP 200 OK |
+
+### Validation Results
+
+- [x] AWS Backup restore job completed.
+- [x] Restored EC2 instance started successfully.
+- [x] Apache web server responded successfully.
+- [x] Website accessible through the restored instance's public IP.
+- [x] HTTP response verified using curl.
+
+### Disaster Recovery Evidence
+
+Screenshots are available in [`screenshots/disaster-recovery/`](screenshots/disaster-recovery/):
+
+- `restore-job-completed.png`
+- `restored-ec2-running.png`
+- `restored-website.png`
+- `http-200-response.png`
+- `dr-ec2-restored.png`
+
+**Result:** Cross-region EC2 restoration and website availability were successfully validated.
