@@ -6,14 +6,29 @@ This project demonstrates an AWS Backup and Disaster Recovery solution designed 
 
 ## Architecture
 
+### AWS Regions
 - Primary Region: US East 1 (N. Virginia)
 - Disaster Recovery Region: US East 2 (Ohio)
+
+### AWS Services
 - Compute: Amazon EC2
-- Storage: Amazon EBS and Amazon S3
-- Backup: AWS Backup
-- Backup Copy: Cross-Region Backup
-- Monitoring: Amazon EventBridge and Amazon SNS
-- Infrastructure as Code: Terraform (planned)
+- Block Storage: Amazon EBS
+- Object Storage: Amazon S3
+- Backup Management: AWS Backup
+- Backup Encryption: AWS KMS
+- Cross-Region Protection: AWS Backup Copy
+- Notifications: Amazon SNS
+- Infrastructure as Code: Terraform
+
+### Disaster Recovery Workflow
+1. Production EC2 and EBS resources operate in the primary region.
+2. AWS Backup protects production resources using backup plans.
+3. Recovery points are copied to the DR region.
+4. DR recovery points are stored in the DR backup vault.
+5. EC2 instances can be restored in the DR region.
+6. Application files are backed up and recovered through Amazon S3.
+7. Amazon SNS sends backup, copy and restore notifications.
+8. Terraform data sources read and verify existing DR infrastructure.
 
 ## Project Objectives
 
@@ -31,7 +46,7 @@ This project demonstrates an AWS Backup and Disaster Recovery solution designed 
 - `screenshots/` – AWS implementation screenshots.
 - `scripts/` – Backup and restore automation scripts.
 - `application/` – Disaster recovery dashboard.
-- `terraform/` – Infrastructure as Code (planned).
+- `terraform/` – Terraform configurations for primary and DR environments, including read-only references to existing DR resources.
 
 ## Disaster Recovery Strategy
 
@@ -39,16 +54,20 @@ Backup and Restore using AWS Backup with cross-region recovery points.
 
 ## Implementation Status
 
-- [ ] Production EC2 setup
-- [ ] AWS Backup vault configuration
-- [ ] Backup plan configuration
-- [ ] S3 application backup
-- [ ] Cross-region backup copy
-- [ ] EventBridge and SNS notifications
-- [ ] EC2 recovery in DR region
-- [ ] S3 data recovery
-- [ ] Project documentation
-- [ ] Terraform automation
+- [x] Production EC2 setup
+- [x] AWS Backup vault configuration
+- [x] Backup plan configuration
+- [x] S3 application backup
+- [x] Cross-region backup copy
+- [x] SNS notification configuration
+- [x] Primary email notification verification
+- [x] DR SNS email delivery test
+- [x] EC2 recovery in DR region
+- [x] S3 data recovery
+- [x] DR infrastructure Terraform configuration
+- [ ] Actual DR AWS Backup event email verification
+- [ ] Architecture diagram
+- [ ] Final project documentation
 
 ## Disaster Recovery Validation
 
@@ -149,5 +168,5 @@ Configured Amazon SNS notifications across two AWS regions.
 - Primary email notification: `screenshots/notifications/primary-email-notification.png`
 - DR email subscription: `screenshots/notifications/dr-email-subscription.png`
 
-**Note:** Actual DR-region email delivery is pending verification.
+**Note:** DR SNS email delivery was successfully verified using a direct test notification. Actual AWS Backup event-triggered email delivery in the DR region remains to be verified.
 
